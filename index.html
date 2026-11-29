@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Budget">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>Quick Budget</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============ LOG ============ -->
+    <section id="tab-log" class="tab is-active" aria-label="Log">
+      <div class="seg" id="typeSeg">
+        <button type="button" data-type="expense" class="is-on">Expense</button>
+        <button type="button" data-type="income">Income</button>
+      </div>
+
+      <div class="amount is-zero" id="amountDisplay" aria-live="polite">$0.00</div>
+
+      <div class="chips">
+        <label class="chip" id="dateChip">
+          <span id="dateLabel">📅 Today</span>
+          <input type="date" id="dateInput" aria-label="Date of entry">
+        </label>
+        <button type="button" class="chip" id="writeOffChip" aria-pressed="false">☐ Write-off</button>
+      </div>
+
+      <div class="cat-grid" id="catGrid"></div>
+
+      <div class="keypad" id="keypad">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" data-key="clear" class="key-fn" aria-label="Clear">C</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="back" class="key-fn" aria-label="Delete last digit">⌫</button>
+      </div>
+
+      <button type="button" class="save-btn" id="saveBtn" disabled>Save</button>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="tab-dash" class="tab scroll" aria-label="Dashboard">
+      <h1 class="page-title">Dashboard</h1>
+
+      <div id="backupBanner" class="banner" hidden>
+        <span>💾 It's been over 30 days since your last backup.</span>
+        <button type="button" class="banner-btn" id="bannerBackup">Back up now</button>
+      </div>
+
+      <div class="seg seg-3" id="viewSeg">
+        <button type="button" data-view="week">Week</button>
+        <button type="button" data-view="month" class="is-on">Month</button>
+        <button type="button" data-view="year">Year</button>
+      </div>
+
+      <div class="period-nav">
+        <button type="button" id="prevPeriod" aria-label="Previous period">‹</button>
+        <div id="periodLabel" class="period-label"></div>
+        <button type="button" id="nextPeriod" aria-label="Next period">›</button>
+      </div>
+
+      <div class="card summary">
+        <div><div class="sum-label">Income</div><div class="sum-val" id="sumIncome">$0.00</div></div>
+        <div><div class="sum-label">Spent</div><div class="sum-val" id="sumSpent">$0.00</div></div>
+        <div><div class="sum-label">Left</div><div class="sum-val" id="sumLeft">$0.00</div></div>
+      </div>
+
+      <div class="card chart-card" id="chart"></div>
+
+      <h3 class="section-h" id="catHeading">Budgets</h3>
+      <div class="card pad-card" id="catBars"></div>
+
+      <h3 class="section-h">Write-offs</h3>
+      <div class="card list" id="writeOffs"></div>
+
+      <h3 class="section-h">Entries</h3>
+      <input type="search" id="searchInput" class="search" placeholder="Search category, amount or label" autocomplete="off" autocorrect="off" spellcheck="false">
+      <div id="listMeta" class="hint"></div>
+      <div class="card list" id="entryList"></div>
+      <div class="bottom-space"></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="tab-settings" class="tab scroll" aria-label="Settings">
+      <div id="settings"></div>
+    </section>
+  </div>
+
+  <!-- ============ TAB BAR ============ -->
+  <nav class="tabbar" aria-label="Main">
+    <button type="button" data-tab="log" class="is-on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span>Log</span>
+    </button>
+    <button type="button" data-tab="dash">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button type="button" data-tab="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" hidden role="status">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastUndo" class="toast-undo" hidden>Undo</button>
+  </div>
+
+  <div id="sheetRoot" class="sheet-root" hidden></div>
+  <input type="file" id="restoreInput" hidden>
+
+  <script src="app.js"></script>
+</body>
+</html>
